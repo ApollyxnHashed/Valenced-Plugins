@@ -284,14 +284,15 @@
       "name": "Search Highlighter",
       "description": "Highlights the words and phrases you searched for in message search results and in the message preview.",
       "author": "axonyum <921011505263149097> (https://github.com/ApollyxnHashed \"GitHub\")",
+      "icon": "MagnifyingGlassIcon",
       "channels": {
         "latest": "1.0.0"
       },
       "versions": {
         "1.0.0": {
           "url": "https://apollyxnhashed.github.io/Valenced-Plugins/pool/axonyum.search-highlighter@1.0.0.zip",
-          "sha256": "107d207e92b8a0f157c385073e4ab8eb8895bb533a87d8fee2f8f78187fc62a5",
-          "size": 18130,
+          "sha256": "d00b1a44d431bfb10fa72f49f9f7ceee3940e74497e2bb6317178c72bae988a8",
+          "size": 18096,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
