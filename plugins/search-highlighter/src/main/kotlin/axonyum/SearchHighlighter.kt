@@ -1,6 +1,6 @@
 @file:JvmName("SearchHighlighter")
 
-package com.axonyum.searchhighlighter
+package axonyum
 
 import android.content.res.Resources
 import android.graphics.Canvas

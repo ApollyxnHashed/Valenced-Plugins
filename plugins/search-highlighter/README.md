@@ -75,7 +75,7 @@ The plugin never changes stored messages. When a search result row is built, it 
 | `js/settings.tsx` | The plugin's settings screen |
 | `js/colorPicker.tsx` | Opens Discord's color picker (with a built-in fallback) |
 | `js/slider.ts` | Slider props |
-| `src/main/kotlin/` | Native highlight drawing |
+| `src/main/kotlin/axonyum/` | Native highlight drawing |
 | `tsconfig.json` | Type-checking configuration |
 
 ## 🏷️ Plugin information
