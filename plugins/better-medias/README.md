@@ -59,7 +59,6 @@ flowchart LR
 ## ⚠️ Limitations
 
 - **Restart Discord after installing**, so the native part loads. The status line in the settings tells you whether it did.
-- **Disable any other Better Medias plugin** before using this one: they use the same native names and get in each other's way.
 - **Major updates may require a plugin update.** The plugin depends on internal Discord modules (the media player manager and the video switch).
 - Very short clips (GIF-like videos) are left alone by the side-by-side and small-player features.
 
