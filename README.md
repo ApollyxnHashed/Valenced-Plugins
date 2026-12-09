@@ -6,7 +6,7 @@ Plugins for [Valenced](https://valenced.app/), a client mod for the Discord mobi
 Each one solves an everyday annoyance.
 
 ![Valenced](https://img.shields.io/badge/Valenced-plugins-5865F2?logo=discord&logoColor=white)
-![Plugins](https://img.shields.io/badge/plugins-9-2ea44f)
+![Plugins](https://img.shields.io/badge/plugins-10-2ea44f)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)
 
@@ -35,6 +35,7 @@ The Discord mobile app has a few everyday friction points: message search that d
 | 🗂️ | [**Folder Opacity**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/folder-opacity) | Choose how opaque server folders are, up to the exact HEX color you picked, with a live preview. | JavaScript | `1.0.2` |
 | ↕️ | [**Member List Scroller**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/member-list-scroller) | A draggable scroll handle for the server member list. | JavaScript | `1.0.4` |
 | 🔎 | [**Search Highlighter**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/search-highlighter) | Highlights the words and phrases you searched for in message search results. | JS + Kotlin | `1.0.0` |
+| 🎬 | [**Better Medias**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/better-medias) | Videos, audio and voice messages keep playing in the background, with notification controls and Picture-in-Picture. | JS + Java | `1.0.0` |
 
 ## 📦 Installation
 
@@ -57,14 +58,15 @@ Some plugins may ask for an app reload to apply their changes. Their card shows 
 ```
 Valenced-Plugins/
 ├── plugins/
-│   ├── folder-opacity/              🗂️  folder color opacity up to the exact HEX (JavaScript)
+│   ├── better-medias/               🎬  keeps videos, audio and voice messages playing in the background (JS + Java)
 │   ├── better-volume/               🎚️  exact volume controls above 200% (JavaScript)
-│   ├── freeze-member-list/          ❄️  freezes the member list (JavaScript)
-│   ├── selectable-profiles/         ✏️  text selection on profiles (JavaScript)
 │   ├── chat-emoji-compatibility/    😀  emoji button in blocked fields (Kotlin)
+│   ├── folder-opacity/              🗂️  folder color opacity up to the exact HEX (JavaScript)
+│   ├── freeze-member-list/          ❄️  freezes the member list (JavaScript)
+│   ├── infinite-gifs/               ♾️  endless scrolling in the GIF picker (JavaScript)
 │   ├── member-list-scroller/        ↕️  draggable scroll handle for the member list (JavaScript)
 │   ├── search-highlighter/          🔎  highlights search terms in message search (JS + Kotlin)
-│   ├── infinite-gifs/               ♾️  endless scrolling in the GIF picker (JavaScript)
+│   ├── selectable-profiles/         ✏️  text selection on profiles (JavaScript)
 │   └── wait-for-slot/               🎧  joins a full voice channel when a slot opens (JavaScript)
 ├── themes/                          🎨  themes (empty for now)
 ├── .github/                         ⚙️  workflows and publishing scripts
