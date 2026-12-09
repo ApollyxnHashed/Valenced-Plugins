@@ -367,6 +367,9 @@ pluginDefs.forEach { (dir, id, version, jarName, scriptName) ->
             from(provider { project(nativePath).tasks.named("dexJar").get().outputs.files.singleFile }) {
                 rename { jarName }
             }
+        } else if (jarName != null && File(dir, jarName).isFile) {
+            // A prebuilt native jar shipped inside the plugin folder (no Kotlin sources to compile)
+            from(File(dir, jarName)) { into(File(jarName).parent ?: "") }
         }
 
         if (scriptName != null) {

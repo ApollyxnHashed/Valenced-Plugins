@@ -35,6 +35,7 @@ The Discord mobile app has a few everyday friction points: message search that d
 | 🗂️ | [**Folder Opacity**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/folder-opacity) | Choose how opaque server folders are, up to the exact HEX color you picked, with a live preview. | JavaScript | `1.0.2` |
 | ↕️ | [**Member List Scroller**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/member-list-scroller) | A draggable scroll handle for the server member list. | JavaScript | `1.0.4` |
 | 🔎 | [**Search Highlighter**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/search-highlighter) | Highlights the words and phrases you searched for in message search results. | JS + Kotlin | `1.0.0` |
+| 🎬 | [**Better Medias**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/better-medias) | Videos, audio and voice messages keep playing in the background, with notification controls and Picture-in-Picture. | JS + Java | `1.0.0` |
 
 ## 📦 Installation
 
