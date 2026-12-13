@@ -27,7 +27,7 @@ The Discord mobile app has a few everyday friction points: message search that d
 | | Plugin | Description | Type | Version |
 |:-:|---|---|:-:|:-:|
 | ❄️ | [**Freeze Member List**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/freeze-member-list) | Freezes the member list of the open server. | JavaScript | `1.0.2` |
-| ✏️ | [**Selectable Profiles**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/selectable-profiles) | Lets you select and copy the display name, pronouns, status and bio on a profile. | JavaScript | `1.0.1` |
+| ✏️ | [**Selectable Profiles**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/selectable-profiles) | Lets you select and copy the display name, pronouns, status, Rich Presence and bio on a profile. | JavaScript | `1.0.2` |
 | 😀 | [**Chat Emoji Compatibility**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/chat-emoji-compatibility) | Restores the keyboard emoji button in fields where Discord hides it. | Kotlin | `1.0.2` |
 | ♾️ | [**Infinite GIFs**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/infinite-gifs) | Keeps loading new GIFs as you scroll the GIF picker. | JavaScript | `1.0.0` |
 | 🎚️ | [**Better Volume**](https://github.com/ApollyxnHashed/Valenced-Plugins/tree/main/plugins/better-volume) | Exact volume controls for users in a call, with a limit above 200%. | JavaScript | `1.0.0` |

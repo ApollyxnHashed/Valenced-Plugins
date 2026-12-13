@@ -4,7 +4,7 @@ import { ReactNative } from '@valenced/react'
 import { insteadJSX } from '@valenced/react/jsx-runtime'
 import { patchBio } from './bio'
 import { onText, resetOpenState } from './gate'
-import { markValuesDirty, resetProfiles, watchProfileStore } from './profiles'
+import { notePresenceUpdates, resetProfiles, watchProfileStore } from './profiles'
 import SettingsComponent from './settings'
 import { DefaultSettings } from './shared'
 import { setStorage } from './storage'
@@ -29,10 +29,10 @@ export default plugin<{ jsonStorage: Settings }>({
 		patchBio(api)
 		watchProfileStore(api)
 
-		// Custom statuses change with presence updates.
+		// Custom statuses and activities change with presence updates.
 		cleanup(
 			onFluxEventDispatched('PRESENCE_UPDATES', payload => {
-				markValuesDirty()
+				notePresenceUpdates(payload)
 				return payload
 			}),
 		)

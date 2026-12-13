@@ -2,10 +2,10 @@
 	"format": 1,
 	"id": "axonyum.selectable-profiles",
 	"name": "Selectable Profiles",
-	"description": "Long-press profile text to select and copy it: display name, pronouns, status and bio. Each field can be turned on or off in the settings.",
+	"description": "Long-press profile text to select and copy it: display name, pronouns, status, Rich Presence and bio. Each field can be turned on or off in the settings.",
 	"author": "axonyum <921011505263149097> (https://github.com/ApollyxnHashed \"GitHub\")",
 	"icon": "PencilIcon",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"dependencies": {
 		"valenced.api": {
 			"version": ">=1 <2"

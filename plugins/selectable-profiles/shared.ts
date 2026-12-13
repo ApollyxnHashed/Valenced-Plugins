@@ -2,6 +2,7 @@ export interface Settings {
 	displayName: boolean
 	pronouns: boolean
 	status: boolean
+	richPresence: boolean
 	bio: boolean
 }
 
@@ -11,6 +12,7 @@ export const DefaultSettings: Settings = {
 	displayName: true,
 	pronouns: true,
 	status: true,
+	richPresence: true,
 	bio: true,
 }
 
@@ -29,6 +31,11 @@ export const FieldLabels: Record<
 	status: {
 		label: 'Custom status',
 		subLabel: "The text of the user's custom status.",
+	},
+	richPresence: {
+		label: 'Rich Presence',
+		subLabel:
+			'The texts on activity cards: title, name, details, state and button labels.',
 	},
 	bio: {
 		label: 'Bio',

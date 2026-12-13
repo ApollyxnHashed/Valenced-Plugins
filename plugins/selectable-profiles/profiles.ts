@@ -14,7 +14,10 @@ import type { PluginApi } from '@valenced/plugins/types'
 // How long a user stays "seen" after the profile store was last asked about them.
 const SeenTtlMs = 30 * 60 * 1000
 const RebuildEveryMs = 4000
+// Same ActivityTypes values Discord uses: the profile shows a card for every activity
+// except these two.
 const CustomStatusActivityType = 4
+const HangStatusActivityType = 6
 
 interface Seen {
 	at: number
@@ -29,6 +32,10 @@ export interface Values {
 	displayName: ValueMap
 	pronouns: ValueMap
 	status: ValueMap
+	// Texts shown on activity cards (name, details, state, large image text, buttons).
+	richPresence: ValueMap
+	// Activity names, which the card title contains ("Playing <name>").
+	activityName: ValueMap
 	// Only used to recognise the profile's username line, never made selectable.
 	username: ValueMap
 }
@@ -39,6 +46,15 @@ interface User {
 	username?: string
 	discriminator?: string
 	globalName?: string | null
+}
+
+interface Activity {
+	type?: number
+	name?: string | null
+	details?: string | null
+	state?: string | null
+	assets?: { large_text?: string | null } | null
+	buttons?: unknown[] | null
 }
 
 interface ProfileStore {
@@ -61,6 +77,8 @@ function emptyValues(): Values {
 		displayName: new Map(),
 		pronouns: new Map(),
 		status: new Map(),
+		richPresence: new Map(),
+		activityName: new Map(),
 		username: new Map(),
 	}
 }
@@ -99,20 +117,35 @@ function touch(userId: unknown, profile: unknown, guildId?: unknown) {
 	}
 }
 
-function collectValues(userId: string, entry: Seen, into: Values) {
-	const UserStore = Stores.UserStore as Store<{
-		getUser(id: string): User | undefined
-	}>
-	const GuildMemberStore = Stores.GuildMemberStore as Store<{
+/** The stores are looked up once per rebuild, not once per user. */
+interface Sources {
+	UserStore: Store<{ getUser(id: string): User | undefined }>
+	GuildMemberStore: Store<{
 		getMember(guildId: string, userId: string): { nick?: string | null } | null
 	}>
+	PresenceStore: Store<{ getActivities(userId: string): Activity[] }>
+	selectedGuildId: string | null | undefined
+}
+
+function readSources(): Sources {
 	const SelectedGuildStore = Stores.SelectedGuildStore as Store<{
 		getGuildId(): string | null | undefined
 	}>
-	const PresenceStore = Stores.PresenceStore as Store<{
-		getActivities(userId: string): { type?: number; state?: string | null }[]
-	}>
 
+	return {
+		UserStore: Stores.UserStore as Sources['UserStore'],
+		GuildMemberStore: Stores.GuildMemberStore as Sources['GuildMemberStore'],
+		PresenceStore: Stores.PresenceStore as Sources['PresenceStore'],
+		selectedGuildId: SelectedGuildStore.getGuildId(),
+	}
+}
+
+function collectValues(
+	userId: string,
+	entry: Seen,
+	into: Values,
+	{ UserStore, GuildMemberStore, PresenceStore, selectedGuildId }: Sources,
+) {
 	const user = UserStore.getUser(userId)
 	if (user) {
 		const globalName = clean(user.globalName)
@@ -131,7 +164,6 @@ function collectValues(userId: string, entry: Seen, into: Values) {
 	}
 
 	const guildIds = new Set(entry.guildIds)
-	const selectedGuildId = SelectedGuildStore.getGuildId()
 	if (selectedGuildId) guildIds.add(selectedGuildId)
 	for (const guildId of guildIds) {
 		const nick = clean(GuildMemberStore.getMember(guildId, userId)?.nick)
@@ -141,11 +173,32 @@ function collectValues(userId: string, entry: Seen, into: Values) {
 	for (const pronouns of entry.pronouns) put(into.pronouns, pronouns, userId)
 
 	for (const activity of PresenceStore.getActivities(userId) ?? []) {
-		const state =
-			activity?.type === CustomStatusActivityType
-				? clean(activity.state)
-				: undefined
-		if (state) put(into.status, state, userId)
+		if (activity?.type === CustomStatusActivityType) {
+			const state = clean(activity.state)
+			if (state) put(into.status, state, userId)
+		} else if (activity && activity.type !== HangStatusActivityType) {
+			collectActivity(activity, userId, into)
+		}
+	}
+}
+
+/** The texts of one Rich Presence card, as Discord reads them from the activity. */
+function collectActivity(activity: Activity, userId: string, into: Values) {
+	const name = clean(activity.name)
+	if (name) {
+		put(into.activityName, name, userId)
+		put(into.richPresence, name, userId)
+	}
+
+	for (const line of [activity.details, activity.state, activity.assets?.large_text]) {
+		const text = clean(line)
+		if (text) put(into.richPresence, text, userId)
+	}
+
+	// Custom buttons only carry their label for other users.
+	for (const button of activity.buttons ?? []) {
+		const label = clean(button)
+		if (label) put(into.richPresence, label, userId)
 	}
 }
 
@@ -156,13 +209,22 @@ export function refreshValues(now: number) {
 	for (const [id, entry] of seen)
 		if (now - entry.at > SeenTtlMs) seen.delete(id)
 
-	const next = emptyValues()
-	for (const [id, entry] of seen) {
-		try {
-			collectValues(id, entry, next)
-		} catch {
-			// One broken user must not stop the others.
+	let next: Values
+	try {
+		const sources = readSources()
+		next = emptyValues()
+		for (const [id, entry] of seen) {
+			try {
+				collectValues(id, entry, next, sources)
+			} catch {
+				// One broken user must not stop the others.
+			}
 		}
+	} catch {
+		// The stores are not ready yet: keep the current values and retry later.
+		dirty = false
+		lastBuild = now
+		return
 	}
 
 	values = next
@@ -170,8 +232,16 @@ export function refreshValues(now: number) {
 	lastBuild = now
 }
 
-export const markValuesDirty = () => {
-	dirty = true
+interface PresenceUpdates {
+	updates?: { user?: { id?: string } }[]
+}
+
+/** Custom statuses and activities change with presence updates; only seen users matter. */
+export function notePresenceUpdates(payload: unknown) {
+	const updates = (payload as PresenceUpdates | null | undefined)?.updates
+	if (!Array.isArray(updates)) dirty = true
+	else if (updates.some(update => seen.has(update?.user?.id as string)))
+		dirty = true
 }
 
 /** Learns which users are on screen by watching reads of the profile store. */

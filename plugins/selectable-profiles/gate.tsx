@@ -1,11 +1,11 @@
 import { createElement, useEffect, useSyncExternalStore } from 'react'
-import { matchAnchor, matchContains, matchExact } from './matching'
 import {
-	isStoreHooked,
-	refreshValues,
-	seen,
-	values,
-} from './profiles'
+	collectTexts,
+	matchAnchor,
+	matchContains,
+	matchExact,
+} from './matching'
+import { isStoreHooked, refreshValues, seen, values } from './profiles'
 import { noop } from './shared'
 import { isEnabled } from './storage'
 import type { AnyJSXFactoryFunction } from '@valenced/react/jsx-runtime'
@@ -76,6 +76,7 @@ interface Matches {
 	displayName: string[]
 	pronouns: string[]
 	status: string[]
+	richPresence: string[]
 	anchor: string[]
 }
 
@@ -104,7 +105,10 @@ function Gate({ Type, inner, matches }: GateProps) {
 	const selectWithPress =
 		(isEnabled('displayName') && matches.displayName.some(isOpen)) ||
 		(isEnabled('pronouns') && matches.pronouns.some(isOpen))
-	const selectPlain = isEnabled('status') && matches.status.some(isOpen)
+	// Like the status, the activity cards are tappable, so they get no press handler either.
+	const selectPlain =
+		(isEnabled('status') && matches.status.some(isOpen)) ||
+		(isEnabled('richPresence') && matches.richPresence.some(isOpen))
 
 	if (!selectWithPress && !selectPlain) return createElement(Type, inner)
 
@@ -122,6 +126,24 @@ function Gate({ Type, inner, matches }: GateProps) {
 
 type JsxArgs = [type: ElementType, props: TextProps | null, key?: Key]
 
+/** The users a Text belongs to, or null when it matches nothing (the usual case). */
+function findMatches(texts: string[]): Matches | null {
+	const matches: Matches = {
+		displayName: matchExact(values.displayName, texts),
+		pronouns: matchContains(values.pronouns, texts),
+		status: matchExact(values.status, texts),
+		richPresence: matchExact(values.richPresence, texts),
+		anchor: matchAnchor(texts, values.username, values.pronouns),
+	}
+
+	// The card title is "Playing <name>", "Listening to <name>", ...
+	const titles = matchContains(values.activityName, texts)
+	if (titles.length)
+		matches.richPresence = [...new Set([...matches.richPresence, ...titles])]
+
+	return Object.values(matches).some(ids => ids.length) ? matches : null
+}
+
 /** insteadJSX handler for Text: wraps the elements that match a seen user's values. */
 export function onText(
 	[type, props, key]: JsxArgs,
@@ -129,19 +151,14 @@ export function onText(
 ) {
 	try {
 		// Hot path: this runs for every Text in the app, so bail out quickly.
-		if (seen.size && props && props.children !== undefined) {
-			refreshValues(Date.now())
+		if (seen.size && props) {
+			const texts = collectTexts(props.children)
+			if (texts) {
+				refreshValues(Date.now())
 
-			const { children } = props
-			const matches: Matches = {
-				displayName: [...matchExact(values.displayName, children)],
-				pronouns: [...matchContains(values.pronouns, children)],
-				status: [...matchExact(values.status, children)],
-				anchor: [...matchAnchor([values.username, values.pronouns], children)],
+				const matches = findMatches(texts)
+				if (matches) return jsx(Gate, { Type: type, inner: props, matches }, key)
 			}
-
-			if (Object.values(matches).some(ids => ids.length))
-				return jsx(Gate, { Type: type, inner: props, matches }, key)
 		}
 	} catch {
 		// Fall through to the untouched element.
