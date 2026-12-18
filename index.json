@@ -313,13 +313,26 @@
       "author": "axonyum <921011505263149097> (https://github.com/ApollyxnHashed \"GitHub\")",
       "icon": "MagnifyingGlassIcon",
       "channels": {
-        "latest": "1.0.0"
+        "latest": "1.0.1"
       },
       "versions": {
         "1.0.0": {
           "url": "https://apollyxnhashed.github.io/Valenced-Plugins/pool/axonyum.search-highlighter@1.0.0.zip",
           "sha256": "d00b1a44d431bfb10fa72f49f9f7ceee3940e74497e2bb6317178c72bae988a8",
           "size": 18096,
+          "dependencies": {
+            "valenced.api": {
+              "version": ">=1 <2"
+            },
+            "discord": {
+              "version": ">=352.2"
+            }
+          }
+        },
+        "1.0.1": {
+          "url": "https://apollyxnhashed.github.io/Valenced-Plugins/pool/axonyum.search-highlighter@1.0.1.zip",
+          "sha256": "2cb510ebce0042308716a61c5f9229fd87de0355be8779f62a7d18a05aef1c31",
+          "size": 18167,
           "dependencies": {
             "valenced.api": {
               "version": ">=1 <2"
