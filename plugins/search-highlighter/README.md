@@ -5,7 +5,7 @@
 Highlights the words and phrases you searched for in Discord's message search, with a rounded highlight that follows your theme.
 
 ![Valenced](https://img.shields.io/badge/Valenced-plugin-5865F2?logo=discord&logoColor=white)
-![Version](https://img.shields.io/badge/version-1.0.0-2ea44f)
+![Version](https://img.shields.io/badge/version-1.0.1-2ea44f)
 ![Type](https://img.shields.io/badge/type-JavaScript%20%2B%20Kotlin-7F52FF?logo=kotlin&logoColor=white)
 ![License](https://img.shields.io/badge/license-GPL--3.0-blue)
 
@@ -83,7 +83,7 @@ The plugin never changes stored messages. When a search result row is built, it 
 | Field | Value |
 |---|---|
 | ID | `axonyum.search-highlighter` |
-| Version | `1.0.0` |
+| Version | `1.0.1` |
 | Type | JavaScript + Kotlin |
 | Dependencies | `valenced.api` (`>=1 <2`), `discord` (`>=352.2`) |
 
