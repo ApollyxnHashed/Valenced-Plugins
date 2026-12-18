@@ -5,7 +5,7 @@
 	"description": "Highlights the words and phrases you searched for in message search results and in the message preview.",
 	"author": "axonyum <921011505263149097> (https://github.com/ApollyxnHashed \"GitHub\")",
 	"icon": "MagnifyingGlassIcon",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"dependencies": {
 		"valenced.api": { "version": ">=1 <2" },
 		"discord": { "version": ">=352.2" }

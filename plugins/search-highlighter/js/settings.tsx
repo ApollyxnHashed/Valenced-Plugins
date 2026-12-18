@@ -6,8 +6,8 @@ import { useRef, useState, useSyncExternalStore } from 'react'
 import { Animated, ScrollView, StyleSheet } from 'react-native'
 import { openColorPicker } from './colorPicker'
 import {
-	colorBus,
 	DefaultOpacity,
+	GroupKeys,
 	groupOfTheme,
 	hexToInt,
 	intToHex,
@@ -65,9 +65,25 @@ function sliderIcons() {
 function accentOf(group: ThemeGroup) {
 	const tokens = lookupTokens()
 	const token = tokens?.default.colors.BACKGROUND_BRAND
-	if (!tokens || !token) return '#000000'
+	if (!tokens || !token) return null
 	const resolved = tokens.default.internal.resolveSemanticColor(group, token)
 	return `#${resolved.slice(1, 7)}`
+}
+
+const GroupOrder: Record<ThemeGroup, ThemeGroup[]> = {
+	light: ['light', 'dark'],
+	dark: ['dark', 'light'],
+}
+
+const GroupText = {
+	light: {
+		title: 'Light themes',
+		subtitle: 'Used while the Light theme is active.',
+	},
+	dark: {
+		title: 'Dark themes',
+		subtitle: 'Used by the Dark, Darker and Midnight themes.',
+	},
 }
 
 interface GroupProps {
@@ -77,7 +93,6 @@ interface GroupProps {
 	color: string | null
 	opacity: number
 	onColor(color: string | null): void
-	onOpacityLive(opacity: number): void
 	onOpacityCommit(opacity: number): void
 }
 
@@ -88,19 +103,15 @@ function ColorGroup({
 	color,
 	opacity,
 	onColor,
-	onOpacityLive,
 	onOpacityCommit,
 }: GroupProps) {
 	const accent = accentOf(group)
+	// Without the tokens module there is no theme color to show or to start the picker from
 	const hex = color ?? accent
 	const [current, setCurrent] = useState(opacity)
 	const saved = useRef(opacity)
 	const icons = sliderIcons()
 
-	const change = (next: number) => {
-		setCurrent(next)
-		onOpacityLive(next)
-	}
 	// The slider reports a release under two names, so repeats of one value are skipped
 	const commit = (next: number) => {
 		if (next === saved.current) return
@@ -121,15 +132,17 @@ function ColorGroup({
 			<TableRowGroup>
 				<TableRow
 					label="Color"
-					subLabel={color ? hex : `${hex} (theme color)`}
+					subLabel={color ? hex : hex ? `${hex} (theme color)` : 'Theme color'}
 					arrow
 					trailing={
-						<Animated.View style={[styles.swatch, { backgroundColor: hex }]} />
+						<Animated.View
+							style={[styles.swatch, { backgroundColor: hex ?? 'transparent' }]}
+						/>
 					}
 					onPress={() =>
 						openColorPicker({
-							color: hexToInt(hex) ?? 0,
-							defaultColor: hexToInt(accent) ?? 0,
+							color: (hex && hexToInt(hex)) || 0,
+							defaultColor: (accent && hexToInt(accent)) || 0,
 							onSelect: picked => onColor(intToHex(picked)),
 						})
 					}
@@ -152,7 +165,7 @@ function ColorGroup({
 							max: 100,
 							step: 5,
 							label: 'Intensity',
-							onChange: change,
+							onChange: setCurrent,
 							onCommit: commit,
 							startIcon: icons.start,
 							endIcon: icons.end,
@@ -165,7 +178,11 @@ function ColorGroup({
 						<Animated.View
 							style={[
 								styles.pill,
-								{ backgroundColor: withOpacity(hex, current) },
+								{
+									backgroundColor: hex
+										? withOpacity(hex, current)
+										: 'transparent',
+								},
 							]}
 						>
 							<Text variant="text-md/normal" color="text-default">
@@ -182,7 +199,7 @@ function ColorGroup({
 						text="Reset to theme color"
 						disabled={color === null && current === DefaultOpacity}
 						onPress={() => {
-							change(DefaultOpacity)
+							setCurrent(DefaultOpacity)
 							commit(DefaultOpacity)
 							onColor(null)
 						}}
@@ -201,9 +218,8 @@ export default function SettingsComponent({
 	const active = useSyncExternalStore(subscribeTheme, currentGroup)
 
 	const save = (update: Partial<Settings>) => {
+		// The running plugin follows the storage and redraws with the new color
 		storage.set(update)
-		// Read back through the storage cache, so the next draw uses the new color
-		colorBus.refresh?.()
 	}
 
 	return (
@@ -217,33 +233,20 @@ export default function SettingsComponent({
 					<Text variant="text-sm/medium" color="text-muted">
 						{`The highlight color is chosen by theme type. Your current theme type is listed first. Changes apply right away.`}
 					</Text>
-					{(active === 'light' ? ['light', 'dark'] : ['dark', 'light']).map(
-						group =>
-							group === 'light' ? (
-								<ColorGroup
-									key="light"
-									group="light"
-									title="Light themes"
-									subtitle="Used while the Light theme is active."
-									color={settings.lightColor}
-									opacity={settings.lightOpacity}
-									onColor={lightColor => save({ lightColor })}
-									onOpacityLive={() => {}}
-									onOpacityCommit={lightOpacity => save({ lightOpacity })}
-								/>
-							) : (
-								<ColorGroup
-									key="dark"
-									group="dark"
-									title="Dark themes"
-									subtitle="Used by the Dark, Darker and Midnight themes."
-									color={settings.darkColor}
-									opacity={settings.darkOpacity}
-									onColor={darkColor => save({ darkColor })}
-									onOpacityLive={() => {}}
-									onOpacityCommit={darkOpacity => save({ darkOpacity })}
-								/>
-							),
+					{(active === 'light' ? GroupOrder.light : GroupOrder.dark).map(
+						group => (
+							<ColorGroup
+								key={group}
+								group={group}
+								{...GroupText[group]}
+								color={settings[GroupKeys[group].color]}
+								opacity={settings[GroupKeys[group].opacity]}
+								onColor={color => save({ [GroupKeys[group].color]: color })}
+								onOpacityCommit={opacity =>
+									save({ [GroupKeys[group].opacity]: opacity })
+								}
+							/>
+						),
 					)}
 				</Stack>
 			</Page>

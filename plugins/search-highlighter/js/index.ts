@@ -2,14 +2,14 @@ import { getStore, Stores } from '@valenced/discord/flux'
 import { getModules } from '@valenced/modules/finders'
 import { withName, withProps } from '@valenced/modules/finders/filters'
 import { callNativeMethodSync } from '@valenced/modules/native'
-import { before, instead } from '@valenced/patcher'
+import { before } from '@valenced/patcher'
 import { processColor } from 'react-native'
 import { markMessage } from './marking'
 import { parseQuery } from './matching'
 import SettingsComponent from './settings'
 import {
-	colorBus,
 	DefaultSettings,
+	GroupKeys,
 	groupOfTheme,
 	normalizeSettings,
 } from './shared'
@@ -31,9 +31,8 @@ function highlightColor(settings: Settings): number | null {
 	if (!theme || !tokens || !accent) return null
 
 	const group = groupOfTheme(theme)
-	const picked = group === 'light' ? settings.lightColor : settings.darkColor
-	const opacity =
-		group === 'light' ? settings.lightOpacity : settings.darkOpacity
+	const picked = settings[GroupKeys[group].color]
+	const opacity = settings[GroupKeys[group].opacity]
 	const hex =
 		picked ??
 		tokens.default.internal.resolveSemanticColor(String(theme), accent)
@@ -78,10 +77,9 @@ export default plugin<{ jsonStorage: Settings }>({
 			return true
 		}
 
-		colorBus.refresh = () => guard('color refresh', syncColor)
-		cleanup(() => {
-			colorBus.refresh = undefined
-		})
+		// The storage loads from disk after `start`, so the saved colors only arrive here. Saves
+		// from the settings screen come through the same subscription.
+		cleanup(jsonStorage.subscribe(() => guard('color refresh', syncColor)))
 
 		cleanup(
 			getStore<any>('ThemeStore', (store: any) => {
@@ -97,6 +95,8 @@ export default plugin<{ jsonStorage: Settings }>({
 		// Search context (server, DM, channel...) whose results were read last.
 		let searchContext: unknown
 		let searchUtils: any
+		// Row managers whose `generate` is already wrapped by this plugin.
+		const wrapped = new WeakSet<object>()
 		let parsed: { raw: string; query: ParsedQuery | null } | undefined
 
 		function currentQuery(): ParsedQuery | null {
@@ -179,26 +179,36 @@ export default plugin<{ jsonStorage: Settings }>({
 			),
 			getModules(withName<any>('RowManager'), (RowManager: any) => {
 				guard('row manager', () => {
-					cleanup(
-						instead(
-							RowManager.prototype,
-							'generate',
-							function (this: unknown, args: any[], original: any) {
-								const row: any = Reflect.apply(original, this, args)
-								guard('row', () => {
-									const record = args[0]?.message
-									// Only message rows come out with a `message` field.
-									if (!record || !row?.message) return
-									if (!shouldHighlight(record)) return
-									const query = currentQuery()
-									// Invisible markers are only safe to add while the native side can draw them.
-									if (query && (ready || syncColor()))
-										row.message = markMessage(row.message, query)
-								})
-								return row
-							},
-						),
-					)
+					const proto = RowManager.prototype
+					const original = proto?.generate
+					if (typeof original !== 'function' || wrapped.has(proto)) return
+					wrapped.add(proto)
+
+					// A plain wrapper instead of `instead`: `generate` is shared with many plugins, and
+					// the patcher fails when it finds a function another plugin already patched.
+					let enabled = true
+					const generate = function (this: unknown, ...args: any[]) {
+						const row: any = Reflect.apply(original, this, args)
+						if (enabled)
+							guard('row', () => {
+								const record = args[0]?.message
+								// Only message rows come out with a `message` field.
+								if (!record || !row?.message) return
+								if (!shouldHighlight(record)) return
+								const query = currentQuery()
+								// Invisible markers are only safe to add while the native side can draw them.
+								if (query && (ready || syncColor()))
+									row.message = markMessage(row.message, query)
+							})
+						return row
+					}
+					proto.generate = generate
+					cleanup(() => {
+						enabled = false
+						// Someone may have patched on top of this wrapper: leave it, now it only passes through.
+						if (proto.generate === generate) proto.generate = original
+						wrapped.delete(proto)
+					})
 				})
 			}),
 		)

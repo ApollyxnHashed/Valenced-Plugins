@@ -20,6 +20,12 @@ export const DefaultSettings: Settings = {
 
 export type ThemeGroup = 'light' | 'dark'
 
+/** The settings that belong to each theme group. */
+export const GroupKeys = {
+	light: { color: 'lightColor', opacity: 'lightOpacity' },
+	dark: { color: 'darkColor', opacity: 'darkOpacity' },
+} as const
+
 /** Discord's `light` theme is the only light one. `dark`, `darker` and `midnight` are dark. */
 export const groupOfTheme = (theme: unknown): ThemeGroup =>
 	theme === 'light' ? 'light' : 'dark'
@@ -54,19 +60,12 @@ export function normalizeSettings(stored?: Partial<Settings>): Settings {
 	const merged = { ...DefaultSettings, ...stored }
 	const opacity = (value: unknown) =>
 		clamp(Number(value) || DefaultOpacity, 5, 100)
+	const color = (value: unknown) =>
+		(typeof value === 'string' && normalizeHex(value)) || null
 	return {
-		lightColor:
-			(typeof merged.lightColor === 'string' &&
-				normalizeHex(merged.lightColor)) ||
-			null,
-		darkColor:
-			(typeof merged.darkColor === 'string' &&
-				normalizeHex(merged.darkColor)) ||
-			null,
+		lightColor: color(merged.lightColor),
+		darkColor: color(merged.darkColor),
 		lightOpacity: opacity(merged.lightOpacity),
 		darkOpacity: opacity(merged.darkOpacity),
 	}
 }
-
-/** Lets the settings screen tell the running plugin to redraw with new colors. */
-export const colorBus: { refresh?: () => void } = {}
